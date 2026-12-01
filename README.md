@@ -3,7 +3,7 @@
 Aplikasi web latihan kebugaran real-time berbasis **MediaPipe Pose** dan **PeerJS** untuk mode **Solo** maupun **Multiplayer Room**, dengan tampilan kamera, *scoreboard*, *timer*, panduan gerakan, serta *modal* peraturan sebelum bermain[cite: 3, 4, 5].
 
 ## Live Demo
-- **GitHub Pages:** https://yintanrizky-prog.github.io/Praktek---Computer-Vision/[cite: 6]
+- **GitHub Pages:** https://yintanrizky-prog.github.io/UAS---COMPUTER-VISION/
 
 ## Fitur Utama
 - **5 Jenis Gerakan**: Squat, Push-Up, Jumping Jack, Sit-Up / Crunch, dan Lunge[cite: 3, 4].
