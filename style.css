@@ -1,0 +1,544 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: #0f172a;
+  color: #f8fafc;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 14px;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topbar {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.brand h1 {
+  font-size: 1.2rem;
+  color: #38bdf8;
+}
+
+.brand p {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 150px;
+}
+
+.control-group label {
+  font-size: 0.7rem;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+input, select {
+  background: #0f172a;
+  border: 1px solid #475569;
+  color: #f8fafc;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  outline: none;
+  width: 100%;
+}
+
+input:focus, select:focus {
+  border-color: #38bdf8;
+}
+
+.room-panel {
+  border-top: 1px solid #334155;
+  padding-top: 10px;
+}
+
+.room-actions, .room-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.join-box {
+  display: flex;
+  gap: 6px;
+}
+
+.join-box input {
+  width: 120px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.badge {
+  background: #0f172a;
+  border: 1px solid #38bdf8;
+  color: #38bdf8;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  font-size: 0.95rem;
+}
+
+.room-peer-status {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  flex: 1;
+}
+
+.btn {
+  padding: 9px 15px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: #10b981;
+  color: #06281e;
+}
+
+.btn.info {
+  background: #38bdf8;
+  color: #082f49;
+}
+
+.btn.secondary {
+  background: #334155;
+  color: #f8fafc;
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid #475569;
+  color: #e2e8f0;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.btn.danger-outline {
+  background: transparent;
+  border: 1px solid #f87171;
+  color: #f87171;
+}
+
+.full-width {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.main-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .video-box {
+    min-height: 320px;
+    max-height: 460px;
+  }
+}
+
+.scoreboard-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.score-card, .timer-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+.score-card.me {
+  border-color: #10b981;
+}
+
+.score-card.opponent {
+  border-color: #f59e0b;
+}
+
+.player-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #94a3b8;
+}
+
+.player-name {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 2px;
+  color: #f8fafc;
+}
+
+.player-score {
+  font-size: 3.4rem;
+  font-weight: 900;
+  line-height: 1.05;
+  margin: 6px 0;
+}
+
+.score-card.me .player-score {
+  color: #34d399;
+}
+
+.score-card.opponent .player-score {
+  color: #fbbf24;
+}
+
+.player-motion, .player-diff {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.timer-label {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.timer-value {
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  margin: 4px 0;
+}
+
+.timer-value.danger {
+  color: #f87171;
+}
+
+.timer-unit {
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.meta-info {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+/* Area Kamera Luas (100% Sudut Lensa Tanpa Zoom/Crop) */
+.portrait-stage {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.video-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 480px;
+  max-height: 640px;
+  background: #020617;
+  margin: 0 auto;
+}
+
+video, #output-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1);
+}
+
+.guide-box {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 5px 6px;
+  z-index: 5;
+  text-align: center;
+}
+
+.guide-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  padding: 16px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.overlay-card {
+  background: #1e293b;
+  border: 2px solid #38bdf8;
+  border-radius: 16px;
+  padding: 22px 24px;
+  text-align: center;
+  width: 100%;
+  max-width: 340px;
+}
+
+.overlay-card.result {
+  border-color: #10b981;
+}
+
+.overlay-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.overlay-countdown {
+  font-size: 4.8rem;
+  font-weight: 900;
+  color: #34d399;
+  line-height: 1.1;
+  margin: 8px 0;
+}
+
+.overlay-desc {
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.duel-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin: 14px 0;
+  background: #0f172a;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.duel-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.duel-col span {
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.duel-col strong {
+  font-size: 2.4rem;
+  color: #34d399;
+}
+
+.duel-vs {
+  font-weight: 900;
+  color: #f59e0b;
+}
+
+.result-detail {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  margin-bottom: 14px;
+}
+
+.status-bar {
+  width: 100%;
+  padding: 10px 14px;
+  background: #0f172a;
+  font-size: 0.84rem;
+  color: #e2e8f0;
+  border-top: 1px solid #334155;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* Modal Peraturan Sebelum Main */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+
+.modal-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #38bdf8;
+  text-transform: uppercase;
+}
+
+.modal-header h2 {
+  font-size: 1.15rem;
+  color: #f8fafc;
+  margin-top: 2px;
+}
+
+.btn-close {
+  background: transparent;
+  border: 1px solid #475569;
+  color: #cbd5e1;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-close:hover {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.aturan-fokus {
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+
+.aturan-fokus strong {
+  color: #38bdf8;
+}
+
+.aturan-list {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+  line-height: 1.48;
+}
+
+.aturan-list strong {
+  color: #f8fafc;
+}
+
+.aturan-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.86rem;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.aturan-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #10b981;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}

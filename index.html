@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Workout Duel — Multi-Exercise Challenge</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>AI Workout Duel</h1>
+        <p>Tantangan Squat, Push-Up, Jumping Jack, Sit-Up &amp; Lunge Real-Time (Solo &amp; Multiplayer Room)</p>
+      </div>
+
+      <div class="controls">
+        <div class="control-group">
+          <label for="input-nama">Nama Kamu</label>
+          <input type="text" id="input-nama" placeholder="Contoh: Intan" maxlength="18" />
+        </div>
+
+        <div class="control-group">
+          <label for="select-gerakan">Gerakan</label>
+          <select id="select-gerakan">
+            <option value="squat">Squat</option>
+            <option value="pushup">Push-Up</option>
+            <option value="jumpingjack">Jumping Jack</option>
+            <option value="situp">Sit-Up / Crunch</option>
+            <option value="lunge">Lunge</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="select-durasi">Durasi</label>
+          <select id="select-durasi">
+            <option value="15">15 Detik</option>
+            <option value="30" selected>30 Detik</option>
+            <option value="45">45 Detik</option>
+            <option value="60">60 Detik</option>
+            <option value="90">90 Detik</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="select-sisi">Sisi Pantau</label>
+          <select id="select-sisi">
+            <option value="otomatis" selected>Otomatis</option>
+            <option value="depan">Depan</option>
+            <option value="kiri">Kiri</option>
+            <option value="kanan">Kanan</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="room-panel">
+        <div class="room-actions" id="room-setup">
+          <button id="btn-solo" class="btn primary" disabled>Memuat AI...</button>
+          <button id="btn-buat-room" class="btn info" disabled>Buat Room</button>
+          <div class="join-box">
+            <input type="text" id="input-kode-room" placeholder="Kode Room" maxlength="6" />
+            <button id="btn-gabung-room" class="btn secondary" disabled>Gabung</button>
+          </div>
+          <button id="btn-buka-aturan" type="button" class="btn ghost">Peraturan</button>
+        </div>
+
+        <div class="room-active hidden" id="room-info">
+          <span class="badge" id="badge-room">ROOM: -----</span>
+          <span class="room-peer-status" id="status-koneksi">Menunggu lawan...</span>
+          <button id="btn-mulai-duel" class="btn primary hidden">Mulai Duel (7s)</button>
+          <button id="btn-buka-aturan-room" type="button" class="btn ghost">Peraturan</button>
+          <button id="btn-keluar-room" class="btn danger-outline">Keluar Room</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <aside class="scoreboard-panel">
+        <div class="score-card me">
+          <div class="player-tag">KAMU</div>
+          <div class="player-name" id="label-nama-kamu">Pemain 1</div>
+          <div class="player-score" id="hud-skor-kamu">0</div>
+          <div class="player-motion" id="hud-gerakan-label">SQUAT</div>
+        </div>
+
+        <div class="timer-card">
+          <div class="timer-label">SISA WAKTU</div>
+          <div class="timer-value" id="hud-waktu">30</div>
+          <div class="timer-unit">DETIK</div>
+          <div class="meta-info">
+            <span id="hud-sisi">Sisi: -</span> &bull; <span id="hud-fps">0 FPS</span>
+          </div>
+          <button id="btn-reset" class="btn secondary full-width">Reset</button>
+        </div>
+
+        <div class="score-card opponent" id="card-lawan">
+          <div class="player-tag">LAWAN ROOM</div>
+          <div class="player-name" id="label-nama-lawan">Belum Terhubung</div>
+          <div class="player-score" id="hud-skor-lawan">-</div>
+          <div class="player-diff" id="hud-selisih">Mode Solo</div>
+        </div>
+      </aside>
+
+      <section class="portrait-stage">
+        <div class="video-box">
+          <video id="webcam" autoplay playsinline muted></video>
+          <canvas id="output-canvas"></canvas>
+
+          <div class="guide-box">
+            <div class="guide-title" id="guide-title">Contoh SQUAT</div>
+            <canvas id="guide-canvas" width="135" height="100"></canvas>
+          </div>
+
+          <div id="overlay-persiapan" class="overlay hidden">
+            <div class="overlay-card">
+              <div class="overlay-title">BERSIAP POSISI!</div>
+              <div class="overlay-countdown" id="countdown-angka">7</div>
+              <div class="overlay-desc" id="countdown-instruksi">
+                Arahkan kamera ke bagian tubuh yang dipantau
+              </div>
+            </div>
+          </div>
+
+          <div id="overlay-selesai" class="overlay hidden">
+            <div class="overlay-card result">
+              <div class="overlay-title" id="hasil-judul">WAKTU HABIS!</div>
+              <div class="duel-summary" id="hasil-perbandingan">
+                <div class="duel-col">
+                  <span id="akhir-nama-kamu">Kamu</span>
+                  <strong id="akhir-skor-kamu">0</strong>
+                </div>
+                <div class="duel-vs" id="akhir-vs">VS</div>
+                <div class="duel-col" id="kolom-akhir-lawan">
+                  <span id="akhir-nama-lawan">Lawan</span>
+                  <strong id="akhir-skor-lawan">0</strong>
+                </div>
+              </div>
+              <div class="result-detail" id="hasil-detail">Squat dalam 30 detik</div>
+              <button id="btn-main-lagi" class="btn primary">Main Lagi</button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="status-bar" id="status-bar">
+          Menyiapkan kamera dan model AI...
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-aturan" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-aturan-judul">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-tag">PANDUAN &amp; ATURAN MAIN</span>
+          <h2 id="modal-aturan-judul">Peraturan Sebelum Memulai</h2>
+        </div>
+        <button id="btn-tutup-aturan" type="button" class="btn-close" aria-label="Tutup peraturan">&times;</button>
+      </div>
+
+      <div class="aturan-fokus" id="aturan-fokus-gerakan">
+        <strong>Gerakan Terpilih: SQUAT</strong> — Posisikan pinggul, lutut, dan pergelangan kaki terlihat jelas di kamera.
+      </div>
+
+      <ol class="aturan-list">
+        <li>
+          <strong>Posisi &amp; Pencahayaan Kamera:</strong> Pastikan bagian tubuh yang dipantau masuk ke dalam *frame* kamera dengan pencahayaan yang cukup terang agar *landmark* pose terbaca stabil.
+        </li>
+        <li>
+          <strong>Repetisi Penuh (1 Rep = 1 Siklus):</strong> Satu repetisi dihitung ketika gerakan turun/buka mencapai batas sudut yang ditentukan lalu kembali ke posisi awal secara penuh. Gerakan setengah-setengah bisa membuat hitungan tidak bertambah.
+        </li>
+        <li>
+          <strong>Persiapan 7 Detik &amp; Waktu Aktif:</strong> Gunakan hitung mundur 7 detik untuk mengambil posisi awal. Skor hanya tercatat saat *timer* permainan aktif berjalan.
+        </li>
+        <li>
+          <strong>Aturan Mode Duel Room:</strong> Host menentukan jenis gerakan dan durasi duel. Skor kedua pemain disinkronkan secara *real-time* melalui koneksi room; jika koneksi terputus, status duel akan menyesuaikan.
+        </li>
+        <li>
+          <strong>Keamanan &amp; Sportivitas:</strong> Lakukan pemanasan ringan sebelum mulai, beri ruang gerak yang aman di sekitar kamu, dan hentikan latihan bila terasa nyeri atau pusing.
+        </li>
+      </ol>
+
+      <label class="aturan-check">
+        <input type="checkbox" id="checkbox-setuju-aturan" />
+        <span>Saya sudah membaca dan memahami peraturan permainan</span>
+      </label>
+
+      <div class="modal-footer">
+        <button id="btn-batal-aturan" type="button" class="btn secondary">Tutup</button>
+        <button id="btn-konfirmasi-aturan" type="button" class="btn primary" disabled>Setuju &amp; Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
