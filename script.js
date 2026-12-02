@@ -283,42 +283,142 @@ function gambarPanduanAnimasi() {
   const w = el.guideCanvas.width;
   const h = el.guideCanvas.height;
   const t = (performance.now() % 1800) / 1800;
-  const gelombang = Math.sin(t * Math.PI * 2) * 0.5 + 0.5;
+  const g = Math.sin(t * Math.PI * 2) * 0.5 + 0.5;
 
   guideCtx.clearRect(0, 0, w, h);
   guideCtx.strokeStyle = "#38bdf8";
   guideCtx.fillStyle = "#38bdf8";
   guideCtx.lineWidth = 3;
   guideCtx.lineCap = "round";
+  guideCtx.lineJoin = "round";
 
-  const cx = w * 0.5;
-  const kepalaY = 20 + gelombang * 12;
-  const pinggulY = 56 + gelombang * 10;
+  const drawHead = (x, y, r = 5.5) => {
+    guideCtx.beginPath();
+    guideCtx.arc(x, y, r, 0, Math.PI * 2);
+    guideCtx.stroke();
+  };
 
-  guideCtx.beginPath();
-  guideCtx.arc(cx, kepalaY, 6, 0, Math.PI * 2);
-  guideCtx.stroke();
+  const drawSeg = (x1, y1, x2, y2) => {
+    guideCtx.beginPath();
+    guideCtx.moveTo(x1, y1);
+    guideCtx.lineTo(x2, y2);
+    guideCtx.stroke();
+  };
 
-  guideCtx.beginPath();
-  guideCtx.moveTo(cx, kepalaY + 6);
-  guideCtx.lineTo(cx, pinggulY);
-  guideCtx.stroke();
+  if (modeGerakan === "pushup") {
+    const lantaiY = h - 18;
+    const bahuX = 36;
+    const pinggulX = 96;
+    const bahuY = 44 + g * 18;
+    const pinggulY = lantaiY - 12;
 
-  const bukaKaki = modeGerakan === "jumpingjack" ? 12 + gelombang * 16 : 12;
-  guideCtx.beginPath();
-  guideCtx.moveTo(cx, pinggulY);
-  guideCtx.lineTo(cx - bukaKaki, h - 10);
-  guideCtx.moveTo(cx, pinggulY);
-  guideCtx.lineTo(cx + bukaKaki, h - 10);
-  guideCtx.stroke();
+    drawHead(bahuX - 11, bahuY - 6, 5);
+    drawSeg(bahuX, bahuY, pinggulX, pinggulY);
+    drawSeg(pinggulX, pinggulY, w - 16, lantaiY);
 
-  const angkatTangan = modeGerakan === "jumpingjack" ? gelombang * 26 : 12;
-  guideCtx.beginPath();
-  guideCtx.moveTo(cx, kepalaY + 12);
-  guideCtx.lineTo(cx - 18, kepalaY + 24 - angkatTangan);
-  guideCtx.moveTo(cx, kepalaY + 12);
-  guideCtx.lineTo(cx + 18, kepalaY + 24 - angkatTangan);
-  guideCtx.stroke();
+    const sikuX = bahuX - 4 - g * 8;
+    const sikuY = bahuY + (lantaiY - bahuY) * 0.55;
+    drawSeg(bahuX, bahuY, sikuX, sikuY);
+    drawSeg(sikuX, sikuY, bahuX + 2, lantaiY);
+
+    guideCtx.save();
+    guideCtx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    guideCtx.lineWidth = 1.5;
+    drawSeg(12, lantaiY + 1, w - 12, lantaiY + 1);
+    guideCtx.restore();
+  } else if (modeGerakan === "situp") {
+    const lantaiY = h - 16;
+    const pinggulX = 76;
+    const lututX = 48;
+    const kakiX = 28;
+
+    drawSeg(pinggulX, lantaiY, lututX, lantaiY - 24);
+    drawSeg(lututX, lantaiY - 24, kakiX, lantaiY);
+
+    const sudutTorso = -0.25 - g * 0.95;
+    const panjangTorso = 34;
+    const bahuX = pinggulX + Math.cos(sudutTorso) * panjangTorso;
+    const bahuY = lantaiY + Math.sin(sudutTorso) * panjangTorso;
+
+    drawSeg(pinggulX, lantaiY, bahuX, bahuY);
+    drawHead(bahuX - 5, bahuY - 6, 5);
+    drawSeg(bahuX, bahuY, bahuX - 16 - g * 6, bahuY + 6 - g * 8);
+
+    guideCtx.save();
+    guideCtx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    guideCtx.lineWidth = 1.5;
+    drawSeg(14, lantaiY + 1, w - 14, lantaiY + 1);
+    guideCtx.restore();
+  } else if (modeGerakan === "lunge") {
+    const cx = w * 0.5;
+    const pinggulY = 44 + g * 18;
+    const bahuY = pinggulY - 24;
+    const bahuX = cx - g * 4;
+
+    drawHead(bahuX, bahuY - 7, 5);
+    drawSeg(bahuX, bahuY, cx, pinggulY);
+    drawSeg(bahuX, bahuY + 6, bahuX - 12, bahuY + 15);
+
+    const lututDepanX = cx - 22;
+    const lututDepanY = pinggulY + 6 + g * 6;
+    const kakiDepanX = cx - 26;
+    const kakiDepanY = h - 10;
+    drawSeg(cx, pinggulY, lututDepanX, lututDepanY);
+    drawSeg(lututDepanX, lututDepanY, kakiDepanX, kakiDepanY);
+
+    const lututBelakangX = cx + 18;
+    const lututBelakangY = pinggulY + 14 + g * 14;
+    const kakiBelakangX = cx + 32;
+    const kakiBelakangY = h - 10;
+    drawSeg(cx, pinggulY, lututBelakangX, lututBelakangY);
+    drawSeg(lututBelakangX, lututBelakangY, kakiBelakangX, kakiBelakangY);
+  } else if (modeGerakan === "jumpingjack") {
+    const cx = w * 0.5;
+    const lompatY = -g * 8;
+    const kepalaY = 22 + lompatY;
+    const pinggulY = 54 + lompatY;
+    const lantaiY = h - 10;
+
+    drawHead(cx, kepalaY, 5.5);
+    drawSeg(cx, kepalaY + 5.5, cx, pinggulY);
+
+    const bukaKaki = 9 + g * 18;
+    drawSeg(cx, pinggulY, cx - bukaKaki, lantaiY + lompatY);
+    drawSeg(cx, pinggulY, cx + bukaKaki, lantaiY + lompatY);
+
+    const sudutTangan = Math.PI * 0.35 - g * (Math.PI * 0.72);
+    const panjangLengan = 22;
+    const bahuY = kepalaY + 10;
+    drawSeg(
+      cx,
+      bahuY,
+      cx - Math.cos(sudutTangan) * panjangLengan,
+      bahuY + Math.sin(sudutTangan) * panjangLengan
+    );
+    drawSeg(
+      cx,
+      bahuY,
+      cx + Math.cos(sudutTangan) * panjangLengan,
+      bahuY + Math.sin(sudutTangan) * panjangLengan
+    );
+  } else {
+    const cx = w * 0.5;
+    const pinggulX = cx + g * 6;
+    const pinggulY = 46 + g * 20;
+    const bahuX = cx - g * 8;
+    const bahuY = pinggulY - 22;
+
+    drawHead(bahuX - g * 4, bahuY - 7, 5.5);
+    drawSeg(bahuX, bahuY, pinggulX, pinggulY);
+    drawSeg(bahuX, bahuY + 5, bahuX - 16 - g * 6, bahuY + 8 + g * 4);
+
+    const lututX = pinggulX - 8 - g * 12;
+    const lututY = pinggulY + 14 + g * 4;
+    const kakiX = pinggulX - 4;
+    const kakiY = h - 10;
+    drawSeg(pinggulX, pinggulY, lututX, lututY);
+    drawSeg(lututX, lututY, kakiX, kakiY);
+  }
 
   requestAnimationFrame(gambarPanduanAnimasi);
 }
